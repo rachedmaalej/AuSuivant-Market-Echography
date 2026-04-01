@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Échographie de la Salle d'Attente — AuSuivant</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --sage:#EAECE6;
+  --teal:#356B58;
+  --forest:#1B2D25;
+  --orange:#E8913A;
+  --green:#50B878;
+  --purple:#7860C0;
+  --cream:#F5F0E8;
+  --red:#C04848;
+  --warm-white:#FAFAF7;
+  --white:#FFFFFF;
+  --text:#2A2A28;
+  --text-muted:#6B6B65;
+  --text-light:#8E8E86;
+  --border:rgba(27,45,37,0.08);
+  --border-solid:#E2E4DE;
+}
+
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--warm-white);
+  color:var(--text);
+  line-height:1.7;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ═══════════════════════════════════
+   MOBILE-FIRST BASE
+   ═══════════════════════════════════ */
+
+/* ── HERO ── */
+.hero{
+  min-height:100svh;
+  background:var(--sage);
+  display:flex;flex-direction:column;justify-content:center;
+  padding:2rem 1.25rem;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 90% 50% at 10% 90%,rgba(53,107,88,0.08),transparent),
+    radial-gradient(ellipse 70% 40% at 90% 10%,rgba(232,145,58,0.05),transparent);
+}
+.hero-content{position:relative;max-width:900px;margin:0 auto;width:100%}
+.hero-eyebrow{
+  font-family:'DM Mono',monospace;font-size:.65rem;
+  letter-spacing:.2em;text-transform:uppercase;
+  color:var(--teal);margin-bottom:1rem;
+  opacity:0;animation:fadeUp .8s .2s forwards;
+}
+.hero h1{
+  font-family:'Sora',sans-serif;font-size:2.2rem;font-weight:800;
+  line-height:1.08;letter-spacing:-.03em;color:var(--forest);
+  margin-bottom:1.25rem;opacity:0;animation:fadeUp .8s .4s forwards;
+}
+.hero h1 em{font-style:normal;color:var(--teal);display:block}
+.hero-sub{
+  font-size:.95rem;line-height:1.7;color:var(--text-muted);
+  opacity:0;animation:fadeUp .8s .6s forwards;
+}
+.hero-stats{
+  display:grid;grid-template-columns:1fr 1fr;gap:.75rem;
+  margin-top:2rem;opacity:0;animation:fadeUp .8s .8s forwards;
+}
+.hero-stat{
+  background:var(--white);border-radius:12px;padding:1rem;
+  border:1px solid var(--border-solid);
+}
+.hero-stat-num{
+  font-family:'DM Mono',monospace;font-size:1.6rem;font-weight:500;
+  color:var(--teal);line-height:1;
+}
+.hero-stat-label{font-size:.72rem;color:var(--text-light);margin-top:.3rem;line-height:1.35}
+
+/* ── SECTIONS ── */
+section{padding:3rem 1.25rem}
+.container{max-width:900px;margin:0 auto}
+.section-number{
+  font-family:'DM Mono',monospace;font-size:.65rem;
+  letter-spacing:.25em;text-transform:uppercase;
+  color:var(--teal);margin-bottom:.35rem;
+}
+.section-title{
+  font-family:'Sora',sans-serif;font-size:1.6rem;font-weight:700;
+  color:var(--forest);line-height:1.15;letter-spacing:-.02em;
+  margin-bottom:1.25rem;
+}
+.section-intro{font-size:.95rem;color:var(--text-muted);margin-bottom:1.5rem}
+p+p{margin-top:1rem}
+
+/* ── PULL QUOTES ── */
+.pull-quote{
+  margin:2rem 0;padding:1.25rem 0 1.25rem 1.25rem;
+  border-left:3px solid var(--orange);
+}
+.pull-quote blockquote{
+  font-family:'Sora',sans-serif;font-size:1.05rem;font-weight:600;
+  line-height:1.45;color:var(--forest);font-style:italic;
+}
+.pull-quote cite{
+  display:block;font-family:'DM Sans',sans-serif;font-size:.78rem;
+  font-weight:400;font-style:normal;color:var(--text-light);margin-top:.5rem;
+}
+
+/* ── PATTERN CARDS ── */
+.pattern-grid{display:flex;flex-direction:column;gap:1rem;margin:1.5rem 0}
+.pattern-card{
+  background:var(--white);border:1px solid var(--border-solid);
+  border-radius:12px;padding:1.25rem;position:relative;overflow:hidden;
+}
+.pattern-card::before{
+  content:attr(data-num);font-family:'DM Mono',monospace;font-size:3rem;
+  font-weight:500;color:rgba(53,107,88,0.05);position:absolute;
+  top:-.4rem;right:.75rem;line-height:1;
+}
+.pattern-card h3{
+  font-family:'Sora',sans-serif;font-size:.95rem;font-weight:600;
+  color:var(--forest);margin-bottom:.5rem;line-height:1.35;
+}
+.pattern-card h3 .fr{color:var(--teal);font-style:italic}
+.pattern-card p{font-size:.85rem;color:var(--text-muted);line-height:1.6}
+
+/* ── STAT SECTION ── */
+.stat-section{
+  background:var(--white);
+  border-top:1px solid var(--border-solid);
+  border-bottom:1px solid var(--border-solid);
+}
+.stat-bars{display:flex;flex-direction:column;gap:1.5rem;margin-top:1.5rem}
+.stat-row{display:flex;align-items:flex-start;gap:1rem}
+.stat-value{
+  font-family:'DM Mono',monospace;font-size:1.8rem;font-weight:500;
+  min-width:70px;line-height:1;flex-shrink:0;
+}
+.stat-value.orange{color:var(--orange)}
+.stat-value.green{color:var(--teal)}
+.stat-value.purple{color:var(--purple)}
+.stat-value.red{color:var(--red)}
+.stat-info{flex:1;min-width:0}
+.stat-label{font-weight:600;color:var(--forest);font-size:.88rem;line-height:1.35}
+.stat-source{font-size:.7rem;color:var(--text-light);margin-top:.15rem}
+.stat-bar-track{
+  width:100%;height:4px;background:var(--sage);border-radius:2px;
+  margin-top:.5rem;overflow:hidden;
+}
+.stat-bar-fill{
+  height:100%;border-radius:2px;width:0;
+  transition:width 1.5s cubic-bezier(.22,1,.36,1);
+}
+.stat-bar-fill.orange{background:var(--orange)}
+.stat-bar-fill.green{background:var(--teal)}
+.stat-bar-fill.purple{background:var(--purple)}
+.stat-bar-fill.red{background:var(--red)}
+
+/* ── PAIN TABLE ── */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:1.5rem -1.25rem;padding:0 1.25rem}
+.pain-table{width:100%;min-width:480px;border-collapse:collapse;font-size:.82rem}
+.pain-table thead{background:var(--forest);color:#fff}
+.pain-table th{
+  padding:.7rem .75rem;text-align:left;font-family:'DM Mono',monospace;
+  font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;
+  font-weight:500;white-space:nowrap;
+}
+.pain-table td{padding:.7rem .75rem;border-bottom:1px solid var(--border-solid);vertical-align:top}
+.pain-table tbody tr:nth-child(odd){background:rgba(234,236,230,0.3)}
+.severity{
+  display:inline-block;padding:.15rem .5rem;border-radius:20px;
+  font-size:.62rem;font-weight:600;letter-spacing:.05em;
+  text-transform:uppercase;white-space:nowrap;
+}
+.severity.critical{background:rgba(192,72,72,0.1);color:var(--red)}
+.severity.high{background:rgba(232,145,58,0.1);color:#C07A2A}
+.severity.medium{background:rgba(120,96,192,0.1);color:var(--purple)}
+.pain-heading{
+  font-family:'Sora',sans-serif;font-size:1rem;font-weight:700;
+  color:var(--forest);margin:2rem 0 .75rem;
+}
+
+/* ── ARCHETYPE CARDS ── */
+.archetype-grid{display:flex;flex-direction:column;gap:1rem;margin:1.5rem 0}
+.archetype{
+  background:var(--white);border:1px solid var(--border-solid);
+  border-radius:12px;padding:1.25rem;position:relative;overflow:hidden;
+}
+.archetype::after{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.archetype.tier1::after{background:var(--red)}
+.archetype.tier2::after{background:var(--orange)}
+.archetype.tier3::after{background:var(--purple)}
+.archetype.tier4::after{background:var(--teal)}
+.archetype-tag{
+  font-family:'DM Mono',monospace;font-size:.6rem;
+  letter-spacing:.15em;text-transform:uppercase;margin-bottom:.35rem;
+}
+.archetype.tier1 .archetype-tag{color:var(--red)}
+.archetype.tier2 .archetype-tag{color:var(--orange)}
+.archetype.tier3 .archetype-tag{color:var(--purple)}
+.archetype.tier4 .archetype-tag{color:var(--teal)}
+.archetype h4{
+  font-family:'Sora',sans-serif;font-size:.95rem;font-weight:700;
+  color:var(--forest);margin-bottom:.5rem;
+}
+.archetype p{font-size:.82rem;color:var(--text-muted);line-height:1.55}
+.archetype .opp{
+  margin-top:.75rem;padding-top:.6rem;
+  border-top:1px solid var(--border-solid);
+  font-size:.75rem;font-weight:600;
+}
+
+/* ── TAXONOMY CARDS ── */
+.taxonomy-grid{display:flex;flex-direction:column;gap:.75rem;margin:1.5rem 0}
+.taxonomy-card{
+  padding:1.25rem;border-radius:12px;border:1px solid var(--border-solid);
+  background:var(--white);display:grid;grid-template-columns:auto 1fr;
+  gap:0 1rem;align-items:start;
+}
+.taxonomy-icon{
+  width:32px;height:32px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.95rem;grid-row:1/3;
+}
+.taxonomy-card:nth-child(1) .taxonomy-icon{background:rgba(192,72,72,0.08)}
+.taxonomy-card:nth-child(2) .taxonomy-icon{background:rgba(232,145,58,0.08)}
+.taxonomy-card:nth-child(3) .taxonomy-icon{background:rgba(120,96,192,0.08)}
+.taxonomy-card:nth-child(4) .taxonomy-icon{background:rgba(80,184,120,0.08)}
+.taxonomy-card:nth-child(5) .taxonomy-icon{background:rgba(53,107,88,0.08)}
+.taxonomy-card:nth-child(6) .taxonomy-icon{background:rgba(27,45,37,0.06)}
+.taxonomy-header{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap}
+.taxonomy-card h4{
+  font-size:.85rem;font-weight:700;color:var(--forest);
+  font-family:'Sora',sans-serif;margin:0;
+}
+.taxonomy-card .wait{font-family:'DM Mono',monospace;font-size:.68rem;color:var(--orange)}
+.taxonomy-card p{font-size:.78rem;color:var(--text-muted);line-height:1.5;grid-column:2;margin-top:.25rem}
+
+/* ── RECOMMENDATION CARDS ── */
+.rec-list{display:flex;flex-direction:column;gap:.75rem;margin:1.5rem 0}
+.rec{
+  display:grid;grid-template-columns:2.5rem 1fr;gap:.75rem;
+  padding:1.25rem;background:var(--white);border:1px solid var(--border-solid);
+  border-radius:12px;align-items:start;
+}
+.rec-num{
+  font-family:'DM Mono',monospace;font-size:1.4rem;font-weight:500;
+  color:var(--teal);line-height:1;padding-top:.1rem;
+}
+.rec h4{
+  font-family:'Sora',sans-serif;font-size:.9rem;font-weight:700;
+  color:var(--forest);margin-bottom:.35rem;line-height:1.3;
+}
+.rec p{font-size:.82rem;color:var(--text-muted);line-height:1.55}
+.rec .highlight-box{
+  margin-top:.6rem;padding:.75rem;background:var(--sage);
+  border-radius:8px;font-size:.8rem;font-weight:500;
+  color:var(--forest);line-height:1.45;font-style:italic;
+}
+
+/* ── POSITIONING BLOCK ── */
+.positioning{
+  background:var(--teal);border-radius:14px;padding:2rem 1.5rem;
+  color:#fff;margin:2rem 0;text-align:center;
+  position:relative;overflow:hidden;
+}
+.positioning::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 30% 100%,rgba(255,255,255,0.06),transparent 60%);
+}
+.positioning .label{
+  font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.2em;
+  text-transform:uppercase;color:rgba(255,255,255,0.5);
+  margin-bottom:.75rem;position:relative;
+}
+.positioning h3{
+  font-family:'Sora',sans-serif;font-size:1.4rem;font-weight:800;
+  line-height:1.2;margin-bottom:.75rem;position:relative;
+}
+.positioning p{
+  font-size:.9rem;line-height:1.65;color:rgba(255,255,255,0.8);position:relative;
+}
+
+/* ── SECRETARY INSIGHT ── */
+.secretary-insight{
+  background:var(--sage);border-radius:14px;padding:1.5rem;
+  margin:2rem 0;text-align:center;
+}
+.secretary-insight .label{
+  font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--teal);margin-bottom:.5rem;
+}
+.secretary-insight h3{
+  font-family:'Sora',sans-serif;font-size:1.05rem;font-weight:700;
+  color:var(--forest);line-height:1.3;margin-bottom:.5rem;
+}
+.secretary-insight p{font-size:.85rem;color:var(--text-muted);line-height:1.55}
+
+/* ── SYNTHESIS ── */
+.synthesis{background:var(--sage);text-align:center}
+
+/* ── FOOTER ── */
+footer{
+  background:var(--forest);color:rgba(234,236,230,0.4);
+  padding:2rem 1.25rem;text-align:center;font-size:.72rem;line-height:1.6;
+}
+footer strong{color:var(--green)}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(16px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.reveal{opacity:0;transform:translateY(20px);transition:all .6s cubic-bezier(.22,1,.36,1)}
+.reveal.visible{opacity:1;transform:none}
+
+/* Nav dots hidden on mobile */
+.nav-dots{display:none}
+
+/* ═══════════════════════════════════
+   TABLET (640px+)
+   ═══════════════════════════════════ */
+@media(min-width:640px){
+  section{padding:4rem 2rem}
+  .hero{padding:3rem 2rem}
+  .hero h1{font-size:2.8rem}
+  .hero-stats{gap:1rem}
+  .hero-stat{padding:1.25rem}
+  .hero-stat-num{font-size:1.8rem}
+  .section-title{font-size:2rem;margin-bottom:1.5rem}
+  .pattern-card{padding:1.5rem}
+  .pattern-card h3{font-size:1rem}
+  .stat-value{font-size:2.2rem;min-width:90px}
+  .taxonomy-grid{display:grid;grid-template-columns:1fr 1fr}
+  .archetype-grid{display:grid;grid-template-columns:1fr 1fr}
+  .rec{grid-template-columns:3rem 1fr;gap:1rem;padding:1.5rem}
+  .rec-num{font-size:1.6rem}
+  .positioning{padding:2.5rem 2rem}
+  .positioning h3{font-size:1.8rem}
+  .pull-quote blockquote{font-size:1.15rem}
+  .table-wrap{margin:1.5rem 0;padding:0}
+}
+
+/* ═══════════════════════════════════
+   DESKTOP (900px+)
+   ═══════════════════════════════════ */
+@media(min-width:900px){
+  section{padding:5rem 2rem}
+  .hero{padding:4rem 2rem}
+  .hero h1{font-size:3.8rem}
+  .hero h1 em{display:inline}
+  .hero-sub{font-size:1.05rem;max-width:560px}
+  .hero-stats{grid-template-columns:repeat(4,1fr);gap:1rem}
+  .hero-stat-num{font-size:2rem}
+  .hero-stat-label{font-size:.75rem}
+  .section-title{font-size:2.5rem}
+  .pattern-card{padding:1.75rem}
+  .pattern-card::before{font-size:4rem}
+  .stat-value{font-size:2.6rem;min-width:120px}
+  .stat-label{font-size:.95rem}
+  .taxonomy-grid{grid-template-columns:repeat(3,1fr)}
+  .rec{grid-template-columns:3.5rem 1fr;gap:1.25rem;padding:1.75rem}
+  .rec h4{font-size:.95rem}
+  .positioning{padding:3rem;border-radius:18px}
+  .positioning h3{font-size:2.2rem}
+  .pull-quote{padding:2rem 0 2rem 2rem;margin:2.5rem 0}
+  .pull-quote blockquote{font-size:1.3rem}
+
+  .nav-dots{
+    display:flex;position:fixed;right:1.5rem;top:50%;
+    transform:translateY(-50%);flex-direction:column;gap:.6rem;z-index:100;
+  }
+  .nav-dot{
+    width:7px;height:7px;border-radius:50%;
+    background:rgba(27,45,37,0.15);border:none;cursor:pointer;
+    transition:all .3s;padding:0;
+  }
+  .nav-dot.active{background:var(--teal);transform:scale(1.5)}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV DOTS -->
+<nav class="nav-dots" aria-label="Sections">
+  <button class="nav-dot active" data-target="hero" title="Intro"></button>
+  <button class="nav-dot" data-target="voices" title="Patient Voice"></button>
+  <button class="nav-dot" data-target="stats" title="Statistics"></button>
+  <button class="nav-dot" data-target="secretary" title="Secretary"></button>
+  <button class="nav-dot" data-target="taxonomy" title="Wait Types"></button>
+  <button class="nav-dot" data-target="pain" title="Pain Points"></button>
+  <button class="nav-dot" data-target="geography" title="Geography"></button>
+  <button class="nav-dot" data-target="recs" title="Recommendations"></button>
+</nav>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<header class="hero" id="hero">
+  <div class="hero-content">
+    <div class="hero-eyebrow">AuSuivant · Étude de marché · Avril 2026</div>
+    <h1>Échographie de la <em>Salle d'Attente</em></h1>
+    <p class="hero-sub">La voix réelle des patients, secrétaires et médecins des cabinets sans rendez-vous en France — issue d'avis Google, de forums Ameli et de témoignages de terrain.</p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num">75%</div>
+        <div class="hero-stat-label">des Français ont renoncé à des soins à cause des délais</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">×3</div>
+        <div class="hero-stat-label">le temps d'attente chez le généraliste vs. 2019</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">×2</div>
+        <div class="hero-stat-label">les agressions contre les médecins en 10 ans</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">27M</div>
+        <div class="hero-stat-label">de RDV non honorés chaque année</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════ PATIENT VOICE ═══════════════ -->
+<section id="voices">
+  <div class="container">
+    <div class="section-number reveal">Partie 01</div>
+    <h2 class="section-title reveal">La voix brute des patients</h2>
+    <p class="section-intro reveal">Cinq schémas récurrents émergent de centaines d'avis et de témoignages. Ce ne sont pas des plaintes isolées — ce sont des symptômes systémiques.</p>
+    <div class="pattern-grid">
+      <div class="pattern-card reveal" data-num="01">
+        <h3>« J'ai attendu plus d'une heure <span class="fr">alors que j'avais rendez-vous</span> »</h3>
+        <p>La plainte la plus fréquente. À Paris 13e, une patiente arrive à 16h, trouve six personnes devant elle, attend plus d'une heure, et se fait dire « si vous ne pouvez pas attendre, partez ». Elle part sans être vue.</p>
+      </div>
+      <div class="pattern-card reveal" data-num="02">
+        <h3>« On m'a dit <span class="fr">d'aller aux urgences</span> »</h3>
+        <p>Un patient de Choisy-le-Roi : « J'ai appelé tous les médecins de la ville — aucun ne peut me recevoir. Ils me disent tous d'aller aux urgences. Et on sait tous comment c'est — 5 heures d'attente minimum. »</p>
+      </div>
+      <div class="pattern-card reveal" data-num="03">
+        <h3>« La salle d'attente <span class="fr">bondée</span> »</h3>
+        <p>Des salles conçues pour 10 personnes en accueillent 20-25. Enfants qui crient, patients qui toussent, personnes âgées debout. En Seine-Saint-Denis, les cabinets sans RDV sont submergés.</p>
+      </div>
+      <div class="pattern-card reveal" data-num="04">
+        <h3>« On en arrive <span class="fr">à lâcher</span> »</h3>
+        <p>Françoise Machard, 77 ans : « C'est catastrophique de ne pas avoir de praticiens qui puissent nous recevoir. » Une patiente : « On finit par se dire 'tant pis', alors qu'on aurait peut-être besoin. »</p>
+      </div>
+      <div class="pattern-card reveal" data-num="05">
+        <h3>« Le médecin prend son temps — <span class="fr">c'est pour ça qu'on attend</span> »</h3>
+        <p>Le contre-courant : des patients défendent l'attente car elle signifie un médecin qui écoute. La salle d'attente reste un lieu social. AuSuivant doit ajouter une option, pas supprimer l'espace.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ STATS ═══════════════ -->
+<section class="stat-section" id="stats">
+  <div class="container">
+    <div class="section-number reveal">Partie 02</div>
+    <h2 class="section-title reveal">Les chiffres de la crise</h2>
+    <div class="stat-bars">
+      <div class="stat-row reveal">
+        <div class="stat-value orange">12 j</div>
+        <div class="stat-info">
+          <div class="stat-label">Délai moyen pour voir un généraliste</div>
+          <div class="stat-source">FHF / Ipsos, fév. 2026 — contre 4 jours en 2019</div>
+          <div class="stat-bar-track"><div class="stat-bar-fill orange" data-width="75%"></div></div>
+        </div>
+      </div>
+      <div class="stat-row reveal">
+        <div class="stat-value red">3h+</div>
+        <div class="stat-info">
+          <div class="stat-label">Durée médiane de passage aux urgences</div>
+          <div class="stat-source">DREES, mars 2025 — +45 min vs. 2013</div>
+          <div class="stat-bar-track"><div class="stat-bar-fill red" data-width="85%"></div></div>
+        </div>
+      </div>
+      <div class="stat-row reveal">
+        <div class="stat-value green">22</div>
+        <div class="stat-info">
+          <div class="stat-label">Consultations par jour par généraliste</div>
+          <div class="stat-source">Doctolib — durée moyenne : 17 minutes</div>
+          <div class="stat-bar-track"><div class="stat-bar-fill green" data-width="60%"></div></div>
+        </div>
+      </div>
+      <div class="stat-row reveal">
+        <div class="stat-value purple">50h</div>
+        <div class="stat-info">
+          <div class="stat-label">Heures de travail hebdomadaires du généraliste</div>
+          <div class="stat-source">Doctolib — dont 31h de consultations</div>
+          <div class="stat-bar-track"><div class="stat-bar-fill purple" data-width="70%"></div></div>
+        </div>
+      </div>
+      <div class="stat-row reveal">
+        <div class="stat-value orange">350</div>
+        <div class="stat-info">
+          <div class="stat-label">Appels reçus par jour par une secrétaire</div>
+          <div class="stat-source">BFMTV, témoignage Villefranche-sur-Saône</div>
+          <div class="stat-bar-track"><div class="stat-bar-fill orange" data-width="95%"></div></div>
+        </div>
+      </div>
+      <div class="stat-row reveal">
+        <div class="stat-value red">27M</div>
+        <div class="stat-info">
+          <div class="stat-label">Rendez-vous non honorés chaque année</div>
+          <div class="stat-source">MACSF / Conseil de l'Ordre des Médecins</div>
+          <div class="stat-bar-track"><div class="stat-bar-fill red" data-width="88%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SECRETARY ═══════════════ -->
+<section id="secretary">
+  <div class="container">
+    <div class="section-number reveal">Partie 03</div>
+    <h2 class="section-title reveal">La guerre de la secrétaire</h2>
+    <p class="section-intro reveal">La secrétaire médicale est la personne la plus sous-estimée, la plus stressée et la plus stratégiquement importante de la chaîne de soins française.</p>
+    <div class="pull-quote reveal">
+      <blockquote>« Des insultes, très vulgaires. J'aime beaucoup mon métier mais ça me désole. J'en pleure parfois. »</blockquote>
+      <cite>— Florence, secrétaire médicale, Châteauroux</cite>
+    </div>
+    <p class="reveal">Les incidents ont doublé en 10 ans. 75% sont liés au temps d'attente. La secrétaire absorbe la première vague de frustration.</p>
+    <div class="pull-quote reveal">
+      <blockquote>« Si je meurs, ce sera de votre faute. »</blockquote>
+      <cite>— Phrase entendue par une secrétaire médicale (BFMTV, 2024)</cite>
+    </div>
+    <p class="reveal">À Montceau-les-Mines, les secrétaires ont baissé le rideau après une agression physique. En Haute-Garonne, Cindy a quitté le métier après 10 ans. Dans la Sarthe, Anaelle est en arrêt depuis des mois.</p>
+    <div class="pull-quote reveal">
+      <blockquote>« On est vraiment le bouclier des médecins. »</blockquote>
+      <cite>— Secrétaire médicale anonyme, 2024</cite>
+    </div>
+    <div class="secretary-insight reveal">
+      <div class="label">Ce que cela signifie pour AuSuivant</div>
+      <h3>La secrétaire n'est pas juste « l'utilisatrice ». C'est la personne qui pleurerait de soulagement.</h3>
+      <p>Elle gère la liste papier, le téléphone, et la foule physique en même temps. AuSuivant est peut-être ce qui l'empêche de démissionner.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ TAXONOMY ═══════════════ -->
+<section id="taxonomy" style="background:var(--sage)">
+  <div class="container">
+    <div class="section-number reveal">Partie 04</div>
+    <h2 class="section-title reveal">Taxonomie de l'attente</h2>
+    <p class="section-intro reveal">Six expériences distinctes coexistent dans les cabinets français.</p>
+    <div class="taxonomy-grid">
+      <div class="taxonomy-card reveal">
+        <div class="taxonomy-icon">⏰</div>
+        <div class="taxonomy-header"><h4>Le Rush Matinal</h4><span class="wait">45–120 min</span></div>
+        <p>Cabinet sans RDV, 8-9h. Patients qui font la queue avant l'ouverture. Anxieux mais résignés.</p>
+      </div>
+      <div class="taxonomy-card reveal">
+        <div class="taxonomy-icon">🕐</div>
+        <div class="taxonomy-header"><h4>L'Après-midi Sans-RDV</h4><span class="wait">30–90 min</span></div>
+        <p>Plages sans rendez-vous l'après-midi. Patients au fil de l'eau. Frustrés mais habitués.</p>
+      </div>
+      <div class="taxonomy-card reveal">
+        <div class="taxonomy-icon">😤</div>
+        <div class="taxonomy-header"><h4>Le Débordement RDV</h4><span class="wait">30–75 min</span></div>
+        <p>Le médecin a 30-60 min de retard malgré un rendez-vous. « J'avais rendez-vous ! »</p>
+      </div>
+      <div class="taxonomy-card reveal">
+        <div class="taxonomy-icon">🚨</div>
+        <div class="taxonomy-header"><h4>La Cascade d'Urgence</h4><span class="wait">45–120 min</span></div>
+        <p>Le médecin traite un cas urgent, tout le monde est repoussé. Compréhension, puis impatience.</p>
+      </div>
+      <div class="taxonomy-card reveal">
+        <div class="taxonomy-icon">😰</div>
+        <div class="taxonomy-header"><h4>La Galère Week-end</h4><span class="wait">60–180 min</span></div>
+        <p>Aucun généraliste disponible, maison de garde. Désespoir — « nulle part où aller. »</p>
+      </div>
+      <div class="taxonomy-card reveal">
+        <div class="taxonomy-icon">☕</div>
+        <div class="taxonomy-header"><h4>Le Patient Fidèle</h4><span class="wait">30–60 min</span></div>
+        <p>Personnes âgées fidèles. La salle d'attente est un lieu social. Content d'être là.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ PAIN POINTS ═══════════════ -->
+<section id="pain">
+  <div class="container">
+    <div class="section-number reveal">Partie 05</div>
+    <h2 class="section-title reveal">Matrice des douleurs</h2>
+    <h3 class="pain-heading reveal">Côté patient</h3>
+    <div class="table-wrap reveal">
+    <table class="pain-table">
+      <thead><tr><th>#</th><th>Douleur</th><th>Sévérité</th><th>Verbatim type</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><strong>Ne pas savoir combien de temps il reste</strong></td><td><span class="severity critical">Critique</span></td><td>« Personne ne vous dit rien. »</td></tr>
+        <tr><td>2</td><td><strong>Être piégé physiquement dans la salle</strong></td><td><span class="severity critical">Critique</span></td><td>« Je ne peux pas partir. »</td></tr>
+        <tr><td>3</td><td><strong>Conditions bondées, inconfortables</strong></td><td><span class="severity high">Élevée</span></td><td>« Tous collés les uns aux autres. »</td></tr>
+        <tr><td>4</td><td><strong>Conflit santé enfants vs. travail</strong></td><td><span class="severity high">Élevée</span></td><td>« 10 jours de congés payés. »</td></tr>
+        <tr><td>5</td><td><strong>Aucune transparence sur la position</strong></td><td><span class="severity high">Élevée</span></td><td>« Il reste 2 ou 5 personnes ? »</td></tr>
+        <tr><td>6</td><td><strong>Anxiété de contagion</strong></td><td><span class="severity medium">Moyenne</span></td><td>« Tout le monde tousse. »</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <h3 class="pain-heading reveal">Côté secrétaire</h3>
+    <div class="table-wrap reveal">
+    <table class="pain-table">
+      <thead><tr><th>#</th><th>Douleur</th><th>Sévérité</th><th>Verbatim type</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><strong>Agressions verbales quotidiennes</strong></td><td><span class="severity critical">Critique</span></td><td>« J'en pleure parfois. »</td></tr>
+        <tr><td>2</td><td><strong>La boucle « C'est encore long ? »</strong></td><td><span class="severity critical">Critique</span></td><td>Dizaines de fois par jour</td></tr>
+        <tr><td>3</td><td><strong>Liste papier + téléphone en simultané</strong></td><td><span class="severity high">Élevée</span></td><td>« 350 appels par jour »</td></tr>
+        <tr><td>4</td><td><strong>Tenue responsable des retards</strong></td><td><span class="severity high">Élevée</span></td><td>« Le bouclier des médecins. »</td></tr>
+        <tr><td>5</td><td><strong>Burnout, envie de quitter</strong></td><td><span class="severity critical">Critique</span></td><td>« On ne peut plus encaisser. »</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <h3 class="pain-heading reveal">Côté médecin</h3>
+    <div class="table-wrap reveal">
+    <table class="pain-table">
+      <thead><tr><th>#</th><th>Douleur</th><th>Sévérité</th><th>Verbatim type</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><strong>Chaque consultation débute par la colère</strong></td><td><span class="severity high">Élevée</span></td><td>« On a eu du mal à vous joindre. »</td></tr>
+        <tr><td>2</td><td><strong>Zéro visibilité sur la salle d'attente</strong></td><td><span class="severity medium">Moyenne</span></td><td>« Un coup d'œil sur mon écran… »</td></tr>
+        <tr><td>3</td><td><strong>27M de « lapins » par an</strong></td><td><span class="severity high">Élevée</span></td><td>« Ils ne préviennent pas. »</td></tr>
+        <tr><td>4</td><td><strong>Patients agressifs au cabinet</strong></td><td><span class="severity high">Élevée</span></td><td>Coups, menaces, dégâts</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ GEOGRAPHY ═══════════════ -->
+<section id="geography" style="background:var(--sage)">
+  <div class="container">
+    <div class="section-number reveal">Partie 06</div>
+    <h2 class="section-title reveal">Géographie de la douleur</h2>
+    <p class="section-intro reveal">Quatre archétypes de cabinets, quatre niveaux d'opportunité.</p>
+    <div class="archetype-grid">
+      <div class="archetype tier1 reveal">
+        <div class="archetype-tag">Intensité : Extrême</div>
+        <h4>Banlieue Populaire Dense</h4>
+        <p>Saint-Denis, Bobigny, Montreuil, Aubervilliers. Pénurie sévère, cabinets submergés, salles chaotiques.</p>
+        <div class="opp" style="color:var(--red)">Opportunité : Maximale — Free tier parfait</div>
+      </div>
+      <div class="archetype tier2 reveal">
+        <div class="archetype-tag">Intensité : Élevée</div>
+        <h4>Villes Provinciales en Tension</h4>
+        <p>Lyon banlieue, Marseille Nord, Toulouse, Normandie. Densité médicale en chute libre.</p>
+        <div class="opp" style="color:var(--orange)">Opportunité : Élevée — Ambassadeurs</div>
+      </div>
+      <div class="archetype tier3 reveal">
+        <div class="archetype-tag">Intensité : Modérée-Élevée</div>
+        <h4>Grands Centres de Santé</h4>
+        <p>COSEM, CMS municipaux. 10+ médecins, infrastructure existante, volume écrasant.</p>
+        <div class="opp" style="color:var(--purple)">Opportunité : Moyenne — Tier Clinique</div>
+      </div>
+      <div class="archetype tier4 reveal">
+        <div class="archetype-tag">Intensité : Modérée</div>
+        <h4>Cabinet Solo Libéral</h4>
+        <p>Médecin seul, parfois télésecrétariat. Mélange rendez-vous et plages sans-RDV.</p>
+        <div class="opp" style="color:var(--teal)">Opportunité : Élevée — Solo Pro</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ RECOMMENDATIONS ═══════════════ -->
+<section id="recs">
+  <div class="container">
+    <div class="section-number reveal">Partie 07</div>
+    <h2 class="section-title reveal">Recommandations produit</h2>
+    <p class="section-intro reveal">10 décisions de design dérivées de la voix du terrain.</p>
+    <div class="rec-list">
+      <div class="rec reveal">
+        <div class="rec-num">01</div>
+        <div>
+          <h4>Répondre à « Combien de temps ? » avant qu'on le demande</h4>
+          <p>La question #1 dans chaque cabinet. La page patient doit afficher en permanence : personnes devant, estimation, dernière mise à jour.</p>
+          <div class="highlight-box">« 3 personnes avant vous · ~12 min · Mis à jour il y a 30 s »</div>
+        </div>
+      </div>
+      <div class="rec reveal">
+        <div class="rec-num">02</div>
+        <div>
+          <h4>Le message libérateur : « Vous pouvez partir »</h4>
+          <p>Le changement comportemental le plus puissant. Donner la permission explicite de quitter la salle.</p>
+          <div class="highlight-box">« Vous pouvez quitter la salle d'attente. Allez prendre un café — vous serez notifié. »</div>
+        </div>
+      </div>
+      <div class="rec reveal">
+        <div class="rec-num">03</div>
+        <div>
+          <h4>Designer pour l'anxieux, pas pour le geek</h4>
+          <p>Grand-mère de 65 ans, ouvrier du bâtiment. Zéro app, zéro compte. QR code → page web → texte lisible sur le téléphone le moins cher.</p>
+        </div>
+      </div>
+      <div class="rec reveal">
+        <div class="rec-num">04</div>
+        <div>
+          <h4>Dashboard secrétaire : radicalement simple</h4>
+          <p>« Appeler Suivant » = plus gros bouton. Ajouter un patient = un champ + un tap. Zéro config, zéro formation.</p>
+        </div>
+      </div>
+      <div class="rec reveal">
+        <div class="rec-num">05</div>
+        <div>
+          <h4>Le poster QR EST le produit</h4>
+          <p>A4, laminé, brandé, généré automatiquement. Le taux QR vs. manual est LE proxy d'activation.</p>
+        </div>
+      </div>
+      <div class="rec reveal">
+        <div class="rec-num">06</div>
+        <div>
+          <h4>Ne pas tuer la fonction sociale</h4>
+          <p>Pour les personnes âgées, la salle d'attente est un lieu de vie.</p>
+          <div class="highlight-box">« Pour ceux qui préfèrent attendre chez eux — comme pour ceux qui préfèrent rester. »</div>
+        </div>
+      </div>
+      <div class="rec reveal">
+        <div class="rec-num">07</div>
+        <div>
+          <h4>Marketing : s'adresser à la secrétaire</h4>
+          <p>Elle est la championne interne. L'accroche du courrier doit parler de son vécu.</p>
+          <div class="highlight-box">« Combien de fois par jour on vous demande "C'est encore long ?" »</div>
+        </div>
+      </div>
+      <div class="rec reveal">
+        <div class="rec-num">08</div>
+        <div>
+          <h4>« Temps Gagné » pour convertir le médecin</h4>
+          <p>Après 2 semaines : « Vos patients ont économisé 47 heures d'attente ce mois-ci. » Le nombre qui convertit du free au payant.</p>
+        </div>
+      </div>
+      <div class="rec reveal">
+        <div class="rec-num">09</div>
+        <div>
+          <h4>Stress-tester pour le « Mardi 9h »</h4>
+          <p>30 patients en 20 minutes. Positions en temps réel. Estimations fiables sous pression.</p>
+        </div>
+      </div>
+      <div class="rec reveal">
+        <div class="rec-num">10</div>
+        <div>
+          <h4>Gérer le « Pas de Téléphone » avec grâce</h4>
+          <p>Ajout manuel « SANS TÉL. », attente physique, file unifiée. L'analogique coexiste avec le digital.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SYNTHESIS ═══════════════ -->
+<section class="synthesis">
+  <div class="container" style="text-align:center">
+    <div class="section-number reveal">Synthèse</div>
+    <h2 class="section-title reveal">Le nouveau positionnement</h2>
+    <p class="section-intro reveal" style="max-width:500px;margin-left:auto;margin-right:auto">Basé sur la voix réelle du terrain — pas sur des hypothèses produit.</p>
+    <div class="positioning reveal">
+      <div class="label">Positionnement AuSuivant</div>
+      <h3>La salle d'attente,<br>sans la salle.</h3>
+      <p>Vos patients prennent leur place en scannant un QR code. Ils suivent leur tour sur leur téléphone. Ils viennent quand c'est leur tour.<br><br><strong style="color:#fff">Vous, vous respirez.</strong></p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<footer>
+  <strong>AuSuivant</strong> · Échographie de la Salle d'Attente · Avril 2026<br>
+  Sources : Google Reviews, Ameli, Le Quotidien du Médecin, Franceinfo, DREES, CNOM, BFMTV, MACSF
+</footer>
+
+<script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      const bar = e.target.querySelector('.stat-bar-fill');
+      if (bar) setTimeout(() => bar.style.width = bar.dataset.width, 200);
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+const sections = ['hero','voices','stats','secretary','taxonomy','pain','geography','recs'];
+const dots = document.querySelectorAll('.nav-dot');
+dots.forEach(dot => {
+  dot.addEventListener('click', () => {
+    document.getElementById(dot.dataset.target)?.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+const sectionObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const id = e.target.id;
+      dots.forEach(d => d.classList.toggle('active', d.dataset.target === id));
+    }
+  });
+}, { threshold: 0.25 });
+sections.forEach(id => { const el = document.getElementById(id); if (el) sectionObserver.observe(el); });
+</script>
+</body>
+</html>
